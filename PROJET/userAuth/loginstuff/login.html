@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login | E-commerce</title>
+  <link rel="stylesheet" href="../../css/login.css" />
+  <link rel="SM" sizes="180x180" href="../../images/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="../../images/favicon-16x16.png">
+</head>
+<body>
+  <div class="login-container">
+    <h2>Login to Your Account</h2>
+    <p id="error_place"></p>
+    <form id="login-form">
+      <p id="error-logging"></p>
+      <div class="input-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" name="email" placeholder="Enter your email" required />
+        <span id="email-error" class="error-message"></span>
+      </div>
+      <div class="input-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" name="password" placeholder="Enter your password" required />
+        <span id="password-error" class="error-message"></span>
+      </div>
+      <div class="forgot-password">
+        <a href="#">Forgot your password?</a>
+      </div>
+      <button id="login_button" type="submit" class="btn">Login</button>
+      <div class="signup">
+        <p>Don't have an account? <a href="../registerstuff/register.html">Sign up</a></p>
+      </div>
+    </form>
+  </div>
+
+  <!-- Firebase SDK Compatibility versions -->
+  <script src="https://www.gstatic.com/firebasejs/9.18.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.18.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.18.0/firebase-firestore-compat.js"></script>
+
+  <script>
+    // Your web app's Firebase configuration
+    const firebaseConfig = {
+      apiKey: "AIzaSyDbI1FuTbiNOiB1rX4m-9OGgVgEs-1x0S4",
+      authDomain: "webproject-75921.firebaseapp.com",
+      projectId: "webproject-75921",
+      storageBucket: "webproject-75921.firebasestorage.app",
+      messagingSenderId: "729437434441",
+      appId: "1:729437434441:web:048f133e1a329d959f8598",
+      measurementId: "G-2TBRH5HYGP"
+    };
+    const app = firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+    const db = firebase.firestore();
+    firebase.firestore().enablePersistence()
+    .catch((err) => {
+   if (err.code == 'failed-precondition') {
+     console.log("Persistence failed. Multiple tabs open.");
+   } else if (err.code == 'unimplemented') {
+     console.log("Persistence is not available in this browser.");
+   }
+ });
+
+    // Initialize Firebase
+   
+   
+
+    async function loginUser(email, password) {
+      const errorField = document.getElementById('error_place');
+      const loginButton = document.getElementById('login_button');
+    
+      loginButton.disabled = true;
+      loginButton.textContent = "Logging in...";
+    
+      try {
+        const userCredential = await auth.signInWithEmailAndPassword(email, password);
+        const user = userCredential.user;
+    
+        const userDoc = await db.collection("users").doc(user.uid).get();
+    
+        if (userDoc.exists) {
+          const userData = userDoc.data();
+          alert(`Welcome back, ${userData.username}!`);
+          errorField.textContent = "";
+          
+          let accountExist = false;  // Initialize it as false
+          localStorage.setItem('accountExist', JSON.stringify(accountExist));  // Store as false first
+          
+          accountExist = true;  // Update to true after successful login
+          localStorage.setItem('accountExist', JSON.stringify(accountExist));  // Store updated value
+    
+          window.location.href = "../../content/panier.html";
+        } else {
+          errorField.textContent = "User data not found in Firestore!";
+        }
+      } catch (error) {
+        console.error("Login error:", error.message);
+        errorField.textContent = "Error: " + error.message;
+      } finally {
+        loginButton.disabled = false;
+        loginButton.textContent = "Login";
+      }
+    }
+    
+
+    document.getElementById("login-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      loginUser(email, password);
+
+
+ 
+
+    });
+  </script>
+</body>
+</html>
+

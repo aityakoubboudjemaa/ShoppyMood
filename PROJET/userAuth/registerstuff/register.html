@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | E-commerce</title>
+    <link rel="stylesheet" href="../../css/register.css">
+    <link rel="SM" sizes="180x180" href="../../images/apple-touch-icon.png">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../images/favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../images/favicon-16x16.png">
+</head>
+<body>
+    <div class="login-container">
+        <h2>Create Your Account</h2>
+        <p id="error_place"></p>
+        <form id="register-form">
+            <div class="input-group">
+                <label for="email">Email Address</label>
+                <input type="email" id="email" name="email" placeholder="Enter your email" required>
+                <span id="email-error" class="error-message"></span>
+            </div>
+            <div class="input-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="Choose a username" required>
+                <span id="username-error" class="error-message"></span>
+            </div>
+            <div class="input-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter your password" required>
+                <span id="password-error" class="error-message"></span>
+            </div>
+            <div class="input-group">
+                <label for="confirm-password">Confirm Password</label>
+                <input type="password" id="confirm-password" name="confirm-password" placeholder="Confirm your password" required>
+                <span id="confirm-password-error" class="error-message"></span>
+            </div>
+            <button id="register_button" type="button" class="btn">Register</button>
+            <div class="login">
+                <p>Already have an account? <a href="../loginstuff/login.html">Login</a></p>
+            </div>
+        </form>
+    </div>
+
+    <!-- Firebase App (the core Firebase SDK) -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-app-compat.js"></script>
+    
+    <!-- Firebase Auth -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-auth-compat.js"></script>
+    
+    <!-- Firestore -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.0/firebase-firestore-compat.js"></script>
+    
+    <!-- Your Firebase config -->
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyDbI1FuTbiNOiB1rX4m-9OGgVgEs-1x0S4",
+            authDomain: "webproject-75921.firebaseapp.com",
+            projectId: "webproject-75921",
+            storageBucket: "webproject-75921.firebasestorage.app",
+            messagingSenderId: "729437434441",
+            appId: "1:729437434441:web:048f133e1a329d959f8598",
+            measurementId: "G-2TBRH5HYGP"
+        };
+    
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+    </script>
+    <script>
+        async function registerUser(email, password, username) {
+            try {
+                const userCredential = await auth.createUserWithEmailAndPassword(email, password);
+                const user = userCredential.user;
+
+                // Add user to Firestore
+                await db.collection("users").doc(user.uid).set({
+                    username,
+                    email
+                });
+
+                alert("User created!");
+                window.location.href = "../loginstuff/login.html"; // Redirect to login
+            } catch (error) {
+                document.getElementById("error_place").textContent = error.message; // Display error message
+                console.log("Firebase error:", error);
+            }
+        }
+
+        document.getElementById("register_button").addEventListener("click", (e) => {
+            e.preventDefault();
+
+            const email = document.getElementById("email").value;
+            const username = document.getElementById("username").value;
+            const password = document.getElementById("password").value;
+            const confirmPassword = document.getElementById("confirm-password").value;
+
+            // Validate form data
+            if (password !== confirmPassword) {
+                document.getElementById("error_place").textContent = "Passwords do not match!";
+                return;
+            }
+
+            if (!email || !username || !password || !confirmPassword) {
+                document.getElementById("error_place").textContent = "Please fill all fields!";
+                return;
+            }
+
+            // Call the function to register the user
+            registerUser(email, password, username);
+        });
+    </script>
+</body>
+</html>
